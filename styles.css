@@ -13,8 +13,10 @@ body { overflow-x: hidden; }
 
 .app {
   max-width: 1100px;
+  height: 100vh;
+  height: 100dvh;                  /* 화면(주소창 제외) 높이에 맞춤 */
   margin: 0 auto;
-  padding: 8px 10px 14px;
+  padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -106,16 +108,29 @@ body { overflow-x: hidden; }
 }
 
 /* ---------- 게임 화면 ---------- */
+/* 남는 공간에 16:9 게임 화면을 꽉 차게 맞춤 (가로·세로 중 먼저 닿는 쪽 기준) */
+.stage-wrap {
+  flex: 1;
+  min-height: 120px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
 .stage {
   position: relative;
-  width: min(100%, calc((100dvh - 230px) * 16 / 9));
-  min-width: 300px;
+  width: 100%;
   aspect-ratio: 16 / 9;
-  margin: 0 auto;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .4);
   background: #87ceeb;
+}
+
+@supports (width: 1cqw) {
+  .stage { width: min(100cqw, calc(100cqh * 16 / 9)); }
 }
 
 canvas {
@@ -205,5 +220,59 @@ canvas {
   .hud { grid-template-columns: 1fr 1fr; }
   .wings-box { grid-column: 1 / -1; }
   .status-box { grid-column: 1 / -1; order: 5; }
-  .stage { width: 100%; }
+}
+
+/* ---------- 세로 화면 안내 (터치 기기에서만) ---------- */
+.rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  background: #14213d;
+  color: #fff;
+}
+.rotate-phone { font-size: 72px; line-height: 1; animation: rotate-phone 2.4s ease-in-out infinite; }
+.rotate-title { margin: 12px 0 0; font-size: 24px; font-weight: bold; color: #ffd166; }
+.rotate-sub { margin: 0; line-height: 1.6; color: #b9c4e0; }
+
+@keyframes rotate-phone {
+  0%, 20%   { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-hint { display: flex; }
+}
+
+/* ---------- 낮은 화면(폰 가로 모드 등): 상단 바를 줄이고 점수표·도움말은 숨겨 게임 화면을 최대로 ---------- */
+@media (max-height: 540px) {
+  .app { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); gap: 4px; }
+  .legend, .help { display: none; }
+  .hud { gap: 4px; }
+  .hud-box { padding: 2px 8px; min-height: 40px; border-width: 1.5px; border-radius: 8px; min-width: 0; }
+  .hud-label { font-size: 10px; }
+  .hud-value { font-size: 18px; }
+  .hearts { gap: 2px; }
+  .heart { font-size: 20px; }
+  .wings { height: 20px; gap: 3px; }
+  .wing { width: 9px; height: 16px; }
+  .status-pill { font-size: 12px; padding: 2px 8px; }
+  .sound-btn { width: 34px; height: 34px; font-size: 16px; top: 4px; right: 4px; }
+  .message { font-size: 13px; padding: 3px 10px; }
+  .stage { border-radius: 8px; }
+  .overlay { padding: 6px; }
+  .overlay-card { padding: 8px 14px; border-width: 2px; border-radius: 12px; max-height: 100%; overflow-y: auto; }
+  .overlay-card h1 { font-size: 18px; margin-bottom: 4px; }
+  .overlay-card p { font-size: 12px; line-height: 1.4; margin-bottom: 8px; }
+  .overlay-card button { font-size: 16px; min-height: 40px; min-width: 140px; padding: 6px 20px; }
+}
+
+@media (max-height: 540px) and (max-width: 620px) {
+  .best-box { display: none; }
 }

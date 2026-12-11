@@ -43,6 +43,7 @@
     </header>
 
     <!-- 게임 화면 -->
+    <div class="stage-wrap">
     <div class="stage">
       <canvas id="game" aria-label="돌멩이 받기 게임 화면"></canvas>
       <div class="message" id="message" aria-live="polite"></div>
@@ -56,6 +57,7 @@
         </div>
       </div>
     </div>
+    </div>
 
     <!-- 점수표 -->
     <section class="legend" aria-label="돌멩이 크기별 점수표">
@@ -64,6 +66,13 @@
     </section>
 
     <p class="help">조작: ← → 또는 A D 키 · 일시정지: P 키 · 소리 켜기/끄기: M 키 (또는 화면 오른쪽 위 버튼)</p>
+  </div>
+
+  <!-- 세로 화면(터치 기기)에서만 보이는 안내문 -->
+  <div class="rotate-hint" id="rotate-hint" role="alert">
+    <div class="rotate-phone" aria-hidden="true">📱</div>
+    <p class="rotate-title">화면을 가로로 돌려주세요</p>
+    <p class="rotate-sub">이 게임은 가로 화면에서 플레이해요.<br>자동 회전이 꺼져 있다면 켜 주세요.</p>
   </div>
 
   <script src="script.js"></script>

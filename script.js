@@ -255,6 +255,13 @@
     } else if (Snd.ctx && !paused) Snd.ctx.resume();
   });
 
+  // 폰·태블릿을 세로로 들면 안내문이 덮이므로 게임을 자동으로 일시정지
+  if (window.matchMedia) {
+    const portrait = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+    const onTurn = () => { if (portrait.matches && state === 'playing') setPaused(true); };
+    if (portrait.addEventListener) portrait.addEventListener('change', onTurn); else if (portrait.addListener) portrait.addListener(onTurn);
+  }
+
   soundBtn.addEventListener('click', () => { Snd.init(); Snd.setMuted(!Snd.muted); });
   Snd.setMuted(Snd.muted);
 
