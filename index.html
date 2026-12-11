@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>하늘에서 떨어지는 돌멩이 받기</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 상태 표시줄: 점수 / 하트 / 상태(색+문구) -->
+    <header class="hud" id="hud" data-level="ok">
+      <div class="hud-box">
+        <span class="hud-label">점수</span>
+        <strong id="score" class="hud-value">0</strong>
+      </div>
+
+      <div class="hud-box hearts-box">
+        <span class="hud-label">하트</span>
+        <div class="hearts" id="hearts" role="img" aria-label="하트 3개">
+          <span class="heart full">♥</span>
+          <span class="heart full">♥</span>
+          <span class="heart full">♥</span>
+        </div>
+      </div>
+
+      <div class="hud-box wings-box">
+        <span class="hud-label">날개 · <span id="speed">이동속도 기본</span></span>
+        <div class="wings" id="wings" role="img" aria-label="날개 0개">
+          <span class="wing"></span><span class="wing"></span><span class="wing"></span><span class="wing"></span><span class="wing"></span>
+        </div>
+      </div>
+
+      <div class="hud-box status-box">
+        <span class="hud-label">상태</span>
+        <strong id="status" class="status-pill">안전 · 하트 3개</strong>
+      </div>
+
+      <div class="hud-box best-box">
+        <span class="hud-label">최고</span>
+        <strong id="best" class="hud-value">0</strong>
+      </div>
+    </header>
+
+    <!-- 게임 화면 -->
+    <div class="stage">
+      <canvas id="game" aria-label="돌멩이 받기 게임 화면"></canvas>
+      <div class="message" id="message" aria-live="polite"></div>
+      <button class="sound-btn" id="btn-sound" type="button" aria-label="소리 켜기/끄기 (M)">🔊</button>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-card">
+          <h1 id="ov-title">돌멩이 받기</h1>
+          <p id="ov-text"></p>
+          <button id="ov-btn" type="button">시작하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 점수표 -->
+    <section class="legend" aria-label="돌멩이 크기별 점수표">
+      <span class="legend-title">점수표</span>
+      <div class="legend-items" id="legend"></div>
+    </section>
+
+    <p class="help">조작: ← → 또는 A D 키 · 일시정지: P 키 · 소리 켜기/끄기: M 키 (또는 화면 오른쪽 위 버튼)</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
