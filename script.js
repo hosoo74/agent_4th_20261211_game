@@ -50,6 +50,25 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   })();
 
+  // 화면 크기 자동 맞춤: 실제 보이는 높이(주소창 제외)를 재서 16:9 게임 화면을 남는 공간에 꽉 채움
+  const appEl = document.querySelector ? document.querySelector('.app') : null;
+  const wrapEl = document.querySelector ? document.querySelector('.stage-wrap') : null;
+  const stageEl = document.querySelector ? document.querySelector('.stage') : null;
+  function fitStage() {
+    if (!appEl || !wrapEl || !stageEl) return;
+    appEl.style.height = window.innerHeight + 'px';
+    const w = wrapEl.clientWidth, h = wrapEl.clientHeight;
+    if (!w || !h) return;
+    const size = Math.floor(Math.min(w, (h * 16) / 9));
+    stageEl.style.width = size + 'px';
+    stageEl.style.height = Math.floor((size * 9) / 16) + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', () => setTimeout(fitStage, 200));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+  if (typeof ResizeObserver !== 'undefined' && wrapEl) new ResizeObserver(fitStage).observe(wrapEl);
+  fitStage();
+
   // 점수표
   const legend = $('legend');
   LEVELS.forEach(L => {
@@ -276,6 +295,7 @@
 
   const bucket = { x: W / 2, phase: 0, moving: false };
   const keys = { left: false, right: false };
+  let joyAxis = 0;                         // 가상 조이스틱 값 (-1 = 왼쪽 끝, +1 = 오른쪽 끝)
   let msgTimer = 0;
 
   const moveSpeed = () => BUCKET.speed * (1 + WING_BONUS * wings);
@@ -489,7 +509,7 @@
     if (p) {
       if (Snd.ctx) Snd.ctx.suspend();                      // 음악·효과음도 함께 멈춤
       ovTitle.textContent = '일시정지';
-      ovText.textContent = 'P 키 또는 버튼을 누르면 계속합니다.\n조작: ← → 또는 A D 키';
+      ovText.textContent = 'P 키 또는 버튼을 누르면 계속합니다.\n' + (IS_TOUCH ? '조작: 왼쪽 아래 조이스틱을 좌우로 밀기' : '조작: ← → 또는 A D 키');
       ovBtn.textContent = '계속하기';
       overlay.classList.remove('hidden');
       ovBtn.focus();
@@ -540,7 +560,7 @@
       '큰 돌멩이일수록 높은 점수 (10~100점)\n' +
       '돌멩이를 놓치면 하트가 반 개씩 줄고,\n하트 3개가 모두 사라지면 게임 끝!\n' +
       '날개를 받으면 이동속도 +10% (최대 5개)\n' +
-      '조작: ← → 또는 A D 키 · 일시정지: P 키';
+      (IS_TOUCH ? '조작: 왼쪽 아래 조이스틱을 좌우로 밀기 · 일시정지: 오른쪽 위 ⏸ 버튼' : '조작: ← → 또는 A D 키 · 일시정지: P 키');
     ovBtn.textContent = '시작하기';
     overlay.classList.remove('hidden');
   }
@@ -565,6 +585,47 @@
     if (isRight(e.key)) keys.right = false;
   });
   window.addEventListener('blur', () => { keys.left = keys.right = false; });
+
+  /* ---- 터치 기기: 가상 조이스틱 + 일시정지 버튼 ---- */
+  const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const joy = $('joystick'), joyKnob = $('joy-knob'), pauseBtn = $('btn-pause');
+  let joyId = null;
+
+  function joyMove(e) {
+    const pad = joy.firstElementChild || joy;
+    const pr = pad.getBoundingClientRect(), jr = joy.getBoundingClientRect();
+    const knobW = joyKnob.offsetWidth || 46;
+    const range = Math.max(10, ((pr.width || 150) - knobW) / 2 - 3);
+    const center = jr.left + (jr.width || 170) / 2;
+    let a = Math.max(-1, Math.min(1, (e.clientX - center) / range));
+    joyKnob.style.transform = 'translateX(' + Math.round(a * range) + 'px)';
+    joyAxis = Math.abs(a) < 0.12 ? 0 : a;                        // 가운데 근처는 정지(데드존)
+  }
+  function joyRelease() {
+    joyId = null; joyAxis = 0;
+    joyKnob.style.transform = 'translateX(0)';
+    if (joy.classList) joy.classList.remove('active');
+  }
+  joy.addEventListener('pointerdown', e => {
+    if (joyId !== null) return;
+    e.preventDefault();
+    Snd.init();                                                   // 터치가 소리 재생 허용 제스처가 됨
+    joyId = e.pointerId;
+    if (joy.setPointerCapture) joy.setPointerCapture(e.pointerId);
+    if (joy.classList) joy.classList.add('active');
+    joyMove(e);
+  });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
+  joy.addEventListener('pointerup', e => { if (e.pointerId === joyId) joyRelease(); });
+  joy.addEventListener('pointercancel', e => { if (e.pointerId === joyId) joyRelease(); });
+  joy.addEventListener('lostpointercapture', e => { if (e.pointerId === joyId) joyRelease(); });
+  joy.addEventListener('contextmenu', e => e.preventDefault());
+  pauseBtn.addEventListener('click', () => { if (state === 'playing') setPaused(!paused); });
+
+  if (IS_TOUCH) {                                                 // 터치 기기에는 키보드 안내 대신 조이스틱 안내
+    const help = document.querySelector ? document.querySelector('.help') : null;
+    if (help) help.textContent = '조작: 왼쪽 아래 조이스틱을 좌우로 밀기 · 일시정지: 오른쪽 위 ⏸ 버튼 · 소리: 🔊 버튼';
+  }
 
   /* ================= 업데이트 ================= */
   function update(dt) {
@@ -591,7 +652,8 @@
 
     // 양동이 이동 (A/D, 방향키)
     const prev = bucket.x;
-    bucket.x += (keys.right - keys.left) * moveSpeed() * dt;
+    const dirX = (keys.right - keys.left) || Math.max(-1, Math.min(1, joyAxis * 1.3));   // 키보드 우선, 없으면 조이스틱(살짝만 밀어도 천천히, 끝까지 밀면 최대 속도)
+    bucket.x += dirX * moveSpeed() * dt;
     bucket.x = Math.max(BUCKET.topW / 2, Math.min(W - BUCKET.topW / 2, bucket.x));
     bucket.moving = Math.abs(bucket.x - prev) > 0.01;
     if (bucket.moving) {

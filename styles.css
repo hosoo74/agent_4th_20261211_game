@@ -9,7 +9,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-body { overflow-x: hidden; }
+body { overflow-x: hidden; touch-action: manipulation; }
 
 .app {
   max-width: 1100px;
@@ -96,7 +96,7 @@ body { overflow-x: hidden; }
   position: absolute;
   right: 8px;
   top: 8px;
-  z-index: 5;
+  z-index: 8;
   width: 44px;
   height: 44px;
   border: 0;
@@ -164,6 +164,7 @@ canvas {
 .overlay {
   position: absolute;
   inset: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,4 +276,103 @@ canvas {
 
 @media (max-height: 540px) and (max-width: 620px) {
   .best-box { display: none; }
+}
+
+/* ---------- 폰 가로 모드(화면 높이 460px 이하): 상태 표시를 왼쪽 세로 열로 옮겨 게임 화면이 높이를 전부 쓰게 ---------- */
+@media (orientation: landscape) and (max-height: 460px) {
+  html, body { overflow: hidden; }
+  .app {
+    flex-direction: row;
+    max-width: none;
+    gap: 6px;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .hud { display: flex; flex-direction: column; flex: none; width: 140px; gap: 4px; }
+  .hud-box { flex: 1 1 0; min-height: 0; padding: 2px 8px; justify-content: center; }
+  .status-box { flex-grow: 1.5; }
+  .best-box { display: flex; }
+  .status-pill { align-self: stretch; text-align: center; white-space: normal; line-height: 1.25; border-radius: 10px; font-size: 12px; }
+  .hud-label { font-size: 10px; }
+  .hud-value { font-size: 18px; line-height: 1; }
+  .heart { font-size: 19px; }
+  .wings { height: 18px; }
+  .stage { border-radius: 8px; }
+}
+
+/* ---------- 터치 기기(폰) 전용: 가상 조이스틱 + 일시정지 버튼 ---------- */
+.pause-btn {
+  display: none;
+  position: absolute;
+  right: 56px;
+  top: 8px;
+  z-index: 8;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;                     /* 글자 대신 아래 막대 두 개로 일시정지 아이콘을 그림 */
+  background: rgba(20, 33, 61, .65);
+  color: #fff;
+}
+.pause-btn::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 16px;
+  margin: 0 auto;
+  border-left: 4px solid #fff;
+  border-right: 4px solid #fff;
+}
+
+.joystick {
+  display: none;
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  width: 170px;
+  height: 78px;
+  z-index: 4;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.joy-pad {
+  position: absolute;
+  inset: 9px 10px;
+  border-radius: 999px;
+  background: rgba(20, 33, 61, .4);
+  border: 2px solid rgba(255, 255, 255, .45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: rgba(255, 255, 255, .55);
+  font-size: 16px;
+}
+.joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  transition: transform .08s;
+}
+.joystick.active .joy-knob { transition: none; background: rgba(255, 255, 255, .95); }
+
+@media (pointer: coarse) {
+  .joystick { display: block; }
+  .pause-btn { display: block; }
+}
+
+@media (pointer: coarse) and (max-height: 540px) {
+  .pause-btn { width: 34px; height: 34px; right: 44px; top: 4px; }
+  .pause-btn::before { width: 6px; height: 12px; border-left-width: 3px; border-right-width: 3px; }
+  .joystick { width: 150px; height: 68px; }
+  .joy-pad { inset: 8px 9px; font-size: 14px; }
+  .joy-knob { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 }

@@ -47,7 +47,14 @@
     <div class="stage">
       <canvas id="game" aria-label="돌멩이 받기 게임 화면"></canvas>
       <div class="message" id="message" aria-live="polite"></div>
+      <button class="pause-btn" id="btn-pause" type="button" aria-label="일시정지"></button>
       <button class="sound-btn" id="btn-sound" type="button" aria-label="소리 켜기/끄기 (M)">🔊</button>
+
+      <!-- 가상 조이스틱: 터치 기기(폰)에서만 보임. 좌우로 밀면 캐릭터가 이동 -->
+      <div class="joystick" id="joystick" aria-label="좌우 이동 조이스틱">
+        <div class="joy-pad"><span>◀</span><span>▶</span></div>
+        <div class="joy-knob" id="joy-knob"></div>
+      </div>
 
       <div class="overlay" id="overlay">
         <div class="overlay-card">
